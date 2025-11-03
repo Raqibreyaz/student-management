@@ -1,0 +1,16 @@
+{
+  "name": "student-management",
+  "version": "1.0.0",
+  "description": "a student management system",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "debug": "node --inspect server.js"
+  },
+  "author": "Raquib Reyaz",
+  "license": "ISC",
+  "dependencies": {
+    "mysql2": "^3.15.3"
+  }
+}

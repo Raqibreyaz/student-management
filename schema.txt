@@ -1,0 +1,12 @@
+student:
+- name(varchar)
+- rollno(int)
+- class(int)
+- dob(date)
+
+controllers:
+- get_students -> get /students
+- get_student -> get /students?id
+- add_student -> post /students/add with details
+- update_student -> put /students?id
+- delete_student -> delete /students?id
