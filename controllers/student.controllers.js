@@ -1,15 +1,17 @@
-import { connection } from "../server";
-import { asyncHandler } from "../utils";
+import { buffer } from "stream/consumers";
+import { connection } from "../db.js";
+import { asyncHandler, getId, getStreamData } from "../utils.js";
 
-// creating table
-await connection
+// creating table with rule that (rollno,class) pair will always be unique
+connection
   .query(
     `CREATE TABLE IF NOT EXISTS student (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        rollno INT UNIQUE,
+        rollno INT,
         name VARCHAR(100),
         class INT, 
-        dob DATE
+        dob DATE,
+        CONSTRAINT unique_rollno_class UNIQUE (rollno,class)
     )`
   )
   .catch((err) => {
@@ -18,26 +20,42 @@ await connection
   });
 
 export const get_students = asyncHandler(async (req, res) => {
-  const [result] = await connection.query("SELECT * FROM student");
+  let [result] = await connection.query("SELECT * FROM student");
+
+  result = result.map((row) => ({
+    ...row,
+    dob: row.dob.toISOString().slice(0, 10),
+  }));
 
   res.writeHead(200, { "Content-Type": "application/json" });
   res.write(JSON.stringify(result));
 });
 
 export const get_student = asyncHandler(async (req, res) => {
-  const [result] = await connection.query(
+  const studentId = getId(req);
+
+  let [result] = await connection.query(
     "SELECT * FROM student WHERE id = ?",
-    req.body.id
+    studentId
   );
+
+  result = result.map((row) => ({
+    ...row,
+    dob: row.dob.toISOString().slice(0, 10),
+  }));
 
   res.writeHead(200, { "Content-Type": "application/json" });
   res.write(JSON.stringify(result));
 });
 
 export const add_student = asyncHandler(async (req, res) => {
+  let body = await buffer(req).then((bodyBuffer) => bodyBuffer.toString());
+
+  // when whole body get received then do operation
+  body = JSON.parse(body);
   await connection.query(
     `INSERT INTO student (name,rollno,class,dob) VALUES ?`,
-    [req.body.students]
+    [body]
   );
 
   res.writeHead(200, { "Content-Type": "text/plain" });
@@ -45,9 +63,19 @@ export const add_student = asyncHandler(async (req, res) => {
 });
 
 export const update_student = asyncHandler(async (req, res) => {
+  const studentId = getId(req);
+
+  // get the new details from client
+  let body = await getStreamData(req);
+
+  body = [...JSON.parse(body), studentId];
+
+  // update with new details after receive
   await connection.query(
-    `UPDATE INTO student WHERE id = ? VALUES (?,?,?,?)`,
-    req.body.student
+    `UPDATE student
+    SET name = ?, rollno = ?, class = ?, dob = ?
+    WHERE id = ?`,
+    body
   );
 
   res.writeHead(200, { "Content-Type": "text/plain" });
@@ -55,7 +83,9 @@ export const update_student = asyncHandler(async (req, res) => {
 });
 
 export const delete_student = asyncHandler(async (req, res) => {
-  await connection.query(`DELETE INTO student WHERE id = ?`, req.body.id);
+  const studentId = getId(req);
+
+  await connection.query(`DELETE FROM student WHERE id = ?`, [studentId]);
 
   res.writeHead(200, { "Content-Type": "text/plain" });
   res.write("student deleted successfully");

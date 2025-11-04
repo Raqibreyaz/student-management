@@ -1,32 +1,12 @@
 import http from "http";
-import mysql from "mysql2/promise";
+
 import {
   add_student,
+  delete_student,
   get_student,
   get_students,
   update_student,
-  delete_student,
 } from "./controllers/student.controllers.js";
-
-const catchable = (err) => {
-  console.error(err);
-  process.exit(1);
-};
-
-// Create the connection to database
-export const connection = await mysql
-  .createConnection({
-    host: process.env.HOST ?? "localhost",
-    user: process.env.USER ?? "root",
-    password: process.env.DB_PASSWORD,
-  })
-  .catch(catchable);
-
-// creating the database
-await connection.query("CREATE DATABASE IF NOT EXISTS test").catch(catchable);
-
-// use the database
-await connection.query("USE test").catch(catchable);
 
 // Create a local server to receive data from
 const server = http.createServer();
@@ -35,14 +15,20 @@ const server = http.createServer();
 server.on("request", (req, res) => {
   if (req.url === "/students" && req.method === "GET")
     return get_students(req, res);
-  else if (req.url === "/students?id" && req.method === "GET")
+
+  else if (req.url.startsWith("/students/") && req.method === "GET")
     return get_student(req, res);
+
   else if (req.url === "/students" && req.method === "POST")
     return add_student(req, res);
-  else if (req.url === "/students" && req.method === "POST")
+
+  else if (req.url.startsWith("/students/") && req.method === "PUT")
     return update_student(req, res);
-  else if (req.url === "/students" && req.method === "DELETE")
+  
+  else if (req.url.startsWith("/students/") && req.method === "DELETE")
     return delete_student(req, res);
+
+  return res.end();
 });
 
 // run on wildcard address and specified port

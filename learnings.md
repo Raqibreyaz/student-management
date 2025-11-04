@@ -1,0 +1,4 @@
+- mysql gives DATE only but javascript's Date adds time in it
+- it is a good practice to create db connection in separate file and import the connection var from there(sql + nosql)
+- nodejs doesnt give a 'body' prop for the receiving data, we need to receive the stream data using events(on('data'), on('end'), on('error'))
+- rollno field should be unique but under a class, instead of creating a separate table for class i've added a composite key constraint (rollno,class)
