@@ -1,12 +1,25 @@
 student:
-- name(varchar)
-- rollno(int)
-- class(int)
-- dob(date)
+- name(varchar) not null
+- rollno(int) not null
+- class(int) not null
+- dob(date) not null
+
+marks:
+- student_id INT not null
+- english INT not null
+- hindi INT not null
+- maths INT not null
+- science INT not null
 
 controllers:
 - get_students -> get /students
 - get_student -> get /students/id
 - add_student -> post /students/ with details
 - update_student -> put /students/id with details
-- delete_student -> delete /students/id
+- delete_student -> delete /students/id, cascade marks also
+
+- add_marks -> post /marks/student_id
+- update_marks -> put /marks/student_id
+- delete_marks -> delete /marks/student_id
+- get_marks -> get /marks/student_id, return marks with percentage and total
+- get_marks -> get /marks, return marks of all students with percentage and total

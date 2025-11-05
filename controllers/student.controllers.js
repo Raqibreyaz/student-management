@@ -7,10 +7,10 @@ connection
   .query(
     `CREATE TABLE IF NOT EXISTS student (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        rollno INT,
-        name VARCHAR(100),
-        class INT, 
-        dob DATE,
+        rollno INT NOT NULL,
+        name VARCHAR(100) NOT NULL,
+        class INT NOT NULL, 
+        dob DATE NOT NULL,
         CONSTRAINT unique_rollno_class UNIQUE (rollno,class)
     )`
   )
