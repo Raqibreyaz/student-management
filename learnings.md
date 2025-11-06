@@ -11,3 +11,5 @@ ex: ((hindi + english + maths) / 3) AS percentage
 
 - how to use the above query in case of joins ? => by joining on basis of student id
 ex: SELECT *, ((m.hindi + m.english + m.maths) / 3) AS percentage FROM student s JOIN marks m ON s.id = m.student_id
+
+- to get decimal numbers from instead of decimal number string, check the decimalNumbers prop in createConnection, as it returns decimal number as string

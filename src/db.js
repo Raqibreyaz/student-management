@@ -11,6 +11,7 @@ export const connection = await mysql
     host: process.env.HOST ?? "localhost",
     user: "root",
     password: process.env.DB_PASSWORD,
+    decimalNumbers: true,
   })
   .catch(catchable);
 

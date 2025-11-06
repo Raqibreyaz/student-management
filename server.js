@@ -1,34 +1,26 @@
 import http from "http";
-
-import {
-  add_student,
-  delete_student,
-  get_student,
-  get_students,
-  update_student,
-} from "./controllers/student.controllers.js";
+import { routes } from "./src/routes.js";
+import { matchRoute } from "./src/utils.js";
 
 // Create a local server to receive data from
 const server = http.createServer();
 
 // Listen to the request event
 server.on("request", (req, res) => {
-  if (req.url === "/students" && req.method === "GET")
-    return get_students(req, res);
+  // get all the routes for that method
+  const methodRoutes =  routes[req.method];
+  if (!methodRoutes) {
+    res.writeHead(405);
+    return res.end("Method not Allowed");
+  }
 
-  else if (req.url.startsWith("/students/") && req.method === "GET")
-    return get_student(req, res);
+  // find the exact route to handle
+  for (const route of methodRoutes) {
+    if (matchRoute(req.url, route)) return route.handler(req, res);
+  }
 
-  else if (req.url === "/students" && req.method === "POST")
-    return add_student(req, res);
-
-  else if (req.url.startsWith("/students/") && req.method === "PUT")
-    return update_student(req, res);
-  
-  else if (req.url.startsWith("/students/") && req.method === "DELETE")
-    return delete_student(req, res);
-
-  return res.end();
+  res.writeHead(404);
+  res.end("Route Not Found!");
 });
 
 // run on wildcard address and specified port

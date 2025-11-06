@@ -1,6 +1,6 @@
 import { buffer } from "stream/consumers";
-import { connection } from "../db.js";
-import { asyncHandler, getId, getStreamData } from "../utils.js";
+import { connection } from "../src/db.js";
+import { asyncHandler, getId, getStreamData } from "../src/utils.js";
 
 // creating table with rule that (rollno,class) pair will always be unique
 connection
@@ -49,33 +49,71 @@ export const get_student = asyncHandler(async (req, res) => {
 });
 
 export const add_student = asyncHandler(async (req, res) => {
+  /*
+  {
+    name,
+    rollno,
+    class,
+    dob
+  }
+  */
   let body = await buffer(req).then((bodyBuffer) => bodyBuffer.toString());
-
-  // when whole body get received then do operation
   body = JSON.parse(body);
+
   await connection.query(
-    `INSERT INTO student (name,rollno,class,dob) VALUES ?`,
-    [body]
+    `INSERT INTO student (name,rollno,class,dob) VALUES (?,?,?,?)`,
+    [body.name, body.rollno, body.class, body.dob]
   );
 
   res.writeHead(200, { "Content-Type": "text/plain" });
   res.write("student added successfully");
 });
 
+export const add_multiple_students = asyncHandler(async (req, res) => {
+  /*
+  [
+    {
+      name,
+      rollno,
+      class,
+      dob
+    }
+  ]
+  */
+  let body = await buffer(req).then((bodyBuffer) => bodyBuffer.toString());
+  body = JSON.parse(body);
+  body = body.map((st) => [st.name, st.rollno, st.class, st.dob]);
+
+  await connection.query(
+    `INSERT INTO student (name,rollno,class,dob) VALUES ?`,
+    [body]
+  );
+
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.write("students added successfully");
+});
+
 export const update_student = asyncHandler(async (req, res) => {
   const studentId = getId(req);
 
   // get the new details from client
+  /*
+  body = {
+    name,
+    rollno,
+    class,
+    dob
+  }  
+  */
   let body = await getStreamData(req);
-
-  body = [...JSON.parse(body), studentId];
+  body = JSON.parse(body);
 
   // update with new details after receive
   await connection.query(
     `UPDATE student
     SET name = ?, rollno = ?, class = ?, dob = ?
     WHERE id = ?`,
-    body
+    [body.name, body.rollno, body.class, body.dob, studentId]
   );
 
   res.writeHead(200, { "Content-Type": "text/plain" });

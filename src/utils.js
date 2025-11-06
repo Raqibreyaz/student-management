@@ -31,3 +31,7 @@ export const getId = (req) => {
 
   return req.url.slice(lastSlash + 1);
 };
+
+export const matchRoute = (url, { exact, path }) => {
+  return exact ? url === path : url.startsWith(path);
+};
